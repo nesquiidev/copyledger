@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Sens d'une position : ni vert ni rouge, réservés aux gains et aux pertes. Paire choisie pour rester distincte
+   du vert, du rouge et de l'ambre, y compris pour un daltonien. */
+@theme {
+  --color-long: #3b82f6;
+  --color-short: #d8b4fe;
+}
+
+/* Le dashboard n'a qu'un thème sombre, quel que soit le réglage du système. */
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-zinc-950);
+  }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+  }
+}

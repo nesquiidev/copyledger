@@ -1,0 +1,117 @@
+candidatePoolSize: 100
+trackedCount: 50
+websocketCount: 10
+analysis:
+  windowDays: 30
+  maxFillPages: 3
+filters:
+  minAccountValue: 100000
+  minTradeCount: 10
+  minAvgHoldMinutes: 15
+  maxDrawdownLimit: 0.7
+  maxAvgLeverage: 25
+  perfectWinRate: 0.98          # réussite ≥ 98 % = « quasi parfaite » : la réussite ne compte que les trades clôturés…
+  maxDrawdownWhenPerfect: 0.25  # … donc dans ce cas un drawdown > 25 % trahit des pertes gardées en portefeuille : écarté
+weights:
+  winRate: 1
+  profitFactor: 2
+  roi30d: 1.5
+  roiAllTime: 1
+  maxDrawdown: 1.5
+  tradeCount: 0.5
+  avgHoldMinutes: 0.25
+  accountValue: 0.5
+  avgLeverage: 0.5
+validation:
+  # Variantes du score essayées avant de garder celle-ci : sert à déflater le Sharpe du rapport (score:report).
+  # 3 = minimum visible dans l'historique git (réglage initial, calibrage sur une découverte réelle, filtre de cohérence).
+  # À relever de 1 à chaque nouvel essai de filtres ou de poids, y compris ceux qu'on n'a pas gardés.
+  trials: 3
+alerts:
+  minNotionalUsd: 50000
+  sizeChangeThreshold: 0.10
+  aggregationWindowMs: 5000
+  cooldownMinutes: 60
+  adjustMinChange: 0.25
+polling:
+  targetIntervalMs: 5000
+rateLimit:
+  weightPerMinute: 960
+server:
+  port: 4000
+  dashboardUrl: http://127.0.0.1:3000
+copy:
+  enabled: true
+  startingCapital: 10000
+  traders: 10
+  maxLeverage: 5
+  dailyStopPct: 0.05
+  feeRate: 0.00045
+  minOrderUsd: 10
+  rebalanceBand: 0.05
+  rebalanceIntervalMs: 30000
+  softExit: true           # un trader qui sort du top 10 garde ses copies en cours (sans rien ouvrir ni augmenter) jusqu'à ce qu'il les ait fermées ; false = soldées d'un coup
+  softExitMaxDays: 3       # … et au plus 3 jours : ensuite ses copies restantes sont soldées
+  extraAccounts:           # comptes de démonstration en plus, chacun dans data/copy-<id>.db
+    - id: "100"
+      label: "100 $"
+      startingCapital: 100
+      guards:
+        maxNetLeverage: 2    # exposition nette (|longs − shorts|) plafonnée à 2× l'équité ; le démo 10 000 $ n'en a pas (témoin)
+      supervisor:            # agent du compte (off par défaut) ; avis sur toute ouverture et toute augmentation ≥ 20 $
+        mode: off
+        minOrderUsd: 20
+      watch:
+        mode: off
+    - id: "100-risque"     # démo agressif (15/12/2026 → ~15/01/2027) : même départ que « 100 $ », risque nettement plus élevé, pour comparer
+      label: "100 $ risqué"
+      startingCapital: 100
+      risk:
+        leverageMultiplier: 2   # part de chaque trader × 2 : ~2× l'exposition des traders (le « 100 $ » prudent est à 1×, plafonné à 2× net)
+        maxLeverage: 10         # exposition max 10× l'équité (5× sur les autres démos)
+        dailyStopPct: 0.15      # stop journalier à −15 % (−5 % ailleurs)
+        coinShare: 0.5          # une crypto peut peser jusqu'à 50 % de l'exposition max (30 % ailleurs)
+        traderMaxDayDrop: 0.4   # trader écarté seulement après −40 % dans la journée (−25 % ailleurs)
+        traderMaxLeverage: 25   # ou au-delà de 25× de levier (15× ailleurs)
+      # pas de plafond d'exposition nette, ni d'agent superviseur ni de veille : rien ne freine ce compte
+    - id: "reel"
+      label: "réel"
+      startingCapital: 100
+      supervisor:
+        mode: off
+        minOrderUsd: 20
+      live:
+        mode: off          # off | blanc (calcule et note les ordres sans les envoyer) | reel
+        maxOrderUsd: 25
+        maxSlippage: 0.01
+    - id: "testnet"        # vrais ordres sur le réseau de test d'Hyperliquid (faux USDC), même portefeuille
+      label: "testnet"
+      startingCapital: 100
+      supervisor:
+        mode: off
+        minOrderUsd: 20
+      live:
+        mode: off          # passer à reel une fois HL_TESTNET_AGENT_PRIVATE_KEY dans .env
+        network: testnet
+        maxOrderUsd: 25
+        maxSlippage: 0.01
+  guards:
+    liquidityShare: 0.1      # une augmentation prend au plus 10 % de la profondeur du carnet à ±1 %
+    depthBand: 0.01
+    coinShare: 0.3           # une crypto pèse au plus 30 % de l'exposition maximale
+    traderMaxDayDrop: 0.25   # trader mis de côté s'il perd 25 % de son compte perps dans la journée
+    traderMaxLeverage: 15    # ou si son levier effectif dépasse 15
+  supervisor:
+    mode: off        # observation | actif | off
+    claudePath: ~/.local/bin/claude
+    model: haiku
+    minOrderUsd: 1000
+    verdictTtlMs: 1800000
+    timeoutMs: 30000
+    activeWaitMs: 20000
+    maxPerHour: 60           # le rééquilibrage de minuit (≈ 60 ordres, stop levé) épuisait les 30 avis de l'heure
+    maxPerDay: 300
+    failuresBeforePause: 3
+    pauseMs: 900000
+  watch:                     # agent de veille : Haiku propose (mise de côté d'un trader, réglage), Opus valide
+    mode: off        # observation | actif | off ; en observation rien n'est appliqué

@@ -1,0 +1,29 @@
+{
+  "name": "copyledger",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -n worker,web -c blue,green \"pnpm --filter @copyledger/worker dev\" \"pnpm --filter @copyledger/web dev\"",
+    "build": "pnpm --filter @copyledger/web build",
+    "start": "concurrently -n worker,web -c blue,green \"pnpm --filter @copyledger/worker start\" \"pnpm --filter @copyledger/web start\"",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc --noEmit -p apps/web",
+    "smoke": "pnpm --filter @copyledger/worker smoke",
+    "alert:test": "pnpm --filter @copyledger/worker alert:test",
+    "score:report": "pnpm --filter @copyledger/worker score:report",
+    "placebo:run": "pnpm --filter @copyledger/worker placebo:run",
+    "dossier:run": "pnpm --filter @copyledger/worker dossier:run",
+    "replay:caps": "pnpm --filter @copyledger/worker replay:caps",
+    "telegram:chat-id": "pnpm --filter @copyledger/worker telegram:chat-id"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

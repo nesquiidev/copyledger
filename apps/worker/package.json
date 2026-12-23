@@ -1,0 +1,22 @@
+{
+  "name": "@copyledger/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "smoke": "tsx src/smoke.ts",
+    "alert:test": "tsx src/test-alert.ts",
+    "score:report": "tsx src/score-report.ts",
+    "placebo:run": "tsx src/placebo-run.ts",
+    "dossier:run": "tsx src/dossier-run.ts",
+    "replay:caps": "tsx src/replay-caps.ts",
+    "telegram:chat-id": "tsx src/telegram-chat-id.ts"
+  },
+  "dependencies": {
+    "@nktkas/hyperliquid": "0.33.3",
+    "@copyledger/core": "workspace:*",
+    "viem": "^2.58.13"
+  }
+}

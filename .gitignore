@@ -1,0 +1,8 @@
+node_modules/
+.env
+data/
+.next/
+*.log
+
+# réglages propres à la machine (fusionnés par-dessus config/scoring.yaml)
+config/*.local.yaml
